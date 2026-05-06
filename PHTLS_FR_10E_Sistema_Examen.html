@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Examen PHTLS-FR 10.ª Edición | SIEM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2744;--navy2:#1a3a6b;--navy3:#2a4a8a;
+  --accent:#c84b2f;--green:#2a7a3e;--red:#b83232;
+  --bg:#f4f6f9;--white:#ffffff;--gray:#6b7280;
+  --border:#dde1e9;--text:#111827;--muted:#9ca3af;
+  --pass-bg:#edf7f0;--pass-border:#86c99a;--pass-text:#1a5c2e;
+  --fail-bg:#fdf0f0;--fail-border:#e8a0a0;--fail-text:#8b1f1f;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.6}
+
+/* ─── HEADER ─── */
+.header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.header-brand{display:flex;align-items:center;gap:10px}
+.header-logo{width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.header-title{font-size:14px;font-weight:600;letter-spacing:.3px}
+.header-sub{font-size:11px;opacity:.65;margin-top:1px}
+.header-badge{background:rgba(255,255,255,.15);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500}
+
+/* ─── SCREENS ─── */
+.screen{display:none;animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── HOME ─── */
+.hero{background:linear-gradient(160deg, var(--navy) 0%, var(--navy2) 100%);color:#fff;padding:40px 20px 48px;text-align:center}
+.hero-icon{font-size:48px;margin-bottom:16px}
+.hero-title{font-size:26px;font-weight:600;margin-bottom:8px;line-height:1.2}
+.hero-sub{font-size:14px;opacity:.7;max-width:300px;margin:0 auto}
+.info-strip{background:var(--white);border-bottom:1px solid var(--border);padding:14px 20px;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:10px}
+.info-item-val{font-size:20px;font-weight:600;color:var(--navy2)}
+.info-item-lbl{font-size:11px;color:var(--gray);margin-top:1px}
+.form-section{padding:24px 20px}
+.form-section label{font-size:13px;font-weight:500;color:var(--gray);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);transition:border-color .2s,box-shadow .2s;outline:none}
+.input:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(26,58,107,.1)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 20px;border-radius:12px;border:none;font-size:16px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.2px}
+.btn-primary{background:var(--navy2);color:#fff}
+.btn-primary:hover{background:var(--navy3);transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,58,107,.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--gray);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#8b1f1f}
+.btn-outline{background:var(--white);color:var(--navy2);border:1.5px solid var(--navy2)}
+.btn-outline:hover{background:#eef3f9}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#1e5c2e}
+.gap{display:flex;flex-direction:column;gap:10px}
+
+/* ─── EXAM ─── */
+.progress-bar{height:3px;background:var(--border);position:sticky;top:62px;z-index:99}
+.progress-fill{height:3px;background:var(--navy2);transition:width .4s ease}
+.exam-header{padding:14px 20px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.exam-count{font-size:13px;color:var(--gray)}
+.exam-count strong{color:var(--navy2)}
+.question-list{padding:16px 16px 100px}
+.q-card{background:var(--white);border-radius:14px;border:1.5px solid var(--border);padding:18px 16px;margin-bottom:12px;transition:border-color .2s}
+.q-card.answered{border-color:#86c99a}
+.q-num{font-size:11px;font-weight:600;color:var(--navy2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.q-text{font-size:15px;line-height:1.6;color:var(--text);margin-bottom:14px;font-weight:400}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;border:1.5px solid var(--border);margin-bottom:7px;transition:all .15s;background:var(--white)}
+.opt:hover{border-color:var(--navy2);background:#f0f4fb}
+.opt.selected{border-color:var(--navy2);background:#eef3f9}
+.opt-bubble{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--gray);flex-shrink:0;transition:all .15s}
+.opt.selected .opt-bubble{border-color:var(--navy2);background:var(--navy2);color:#fff}
+.opt-text{font-size:14px;line-height:1.5;padding-top:4px;color:var(--text)}
+.opt.correct{border-color:var(--green);background:var(--pass-bg)}
+.opt.correct .opt-bubble{border-color:var(--green);background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--fail-bg)}
+.opt.wrong .opt-bubble{border-color:var(--red);background:var(--red);color:#fff}
+
+/* ─── STICKY FOOTER ─── */
+.sticky-submit{position:fixed;bottom:0;left:0;right:0;padding:16px 20px;background:var(--white);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:100}
+
+/* ─── RESULT ─── */
+.result-hero{padding:32px 20px;text-align:center}
+.result-icon{font-size:64px;margin-bottom:12px;display:block;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result-name{font-size:22px;font-weight:600;margin-bottom:6px}
+.result-badge{display:inline-block;padding:6px 20px;border-radius:30px;font-size:14px;font-weight:600;margin-bottom:24px}
+.result-badge.pass{background:var(--pass-bg);color:var(--pass-text);border:1.5px solid var(--pass-border)}
+.result-badge.fail{background:var(--fail-bg);color:var(--fail-text);border:1.5px solid var(--fail-border)}
+.score-ring{width:140px;height:140px;margin:0 auto 24px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-pct{font-size:32px;font-weight:600;color:var(--navy2);line-height:1}
+.score-lbl{font-size:11px;color:var(--gray);margin-top:2px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 20px}
+.result-stat{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.result-stat-val{font-size:22px;font-weight:600;color:var(--navy2)}
+.result-stat-lbl{font-size:11px;color:var(--gray);margin-top:2px}
+.result-actions{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px}
+.review-section{padding:12px 16px 100px}
+.review-card{background:var(--white);border-radius:12px;border:1.5px solid var(--border);padding:14px;margin-bottom:10px}
+.review-card.ok{border-left:4px solid var(--green)}
+.review-card.bad{border-left:4px solid var(--red)}
+.review-status{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.review-card.ok .review-status{color:var(--green)}
+.review-card.bad .review-status{color:var(--red)}
+
+/* ─── INSTRUCTOR ─── */
+.inst-header{background:var(--navy);color:#fff;padding:20px;text-align:center}
+.inst-header h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.inst-header p{font-size:13px;opacity:.7}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:20px 20px 12px}
+.stat-card{background:var(--white);border-radius:12px;padding:16px;text-align:center;border:1px solid var(--border)}
+.stat-val{font-size:28px;font-weight:600;color:var(--navy2)}
+.stat-lbl{font-size:12px;color:var(--gray);margin-top:2px}
+.result-table{margin:0 16px 16px;background:var(--white);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+.rt-header{display:grid;grid-template-columns:1fr 60px 70px 80px;gap:8px;padding:10px 14px;background:var(--navy);color:#fff;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.rt-row{display:grid;grid-template-columns:1fr 60px 70px 80px;gap:8px;padding:12px 14px;border-bottom:.5px solid var(--border);align-items:center;font-size:13px}
+.rt-row:last-child{border-bottom:none}
+.rt-row:nth-child(even){background:#fafafa}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.pass{background:var(--pass-bg);color:var(--pass-text)}
+.pill.fail{background:var(--fail-bg);color:var(--fail-text)}
+.empty-state{padding:40px 20px;text-align:center;color:var(--gray)}
+.empty-state .ei{font-size:40px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+
+/* ─── LOGIN ─── */
+.login-wrap{padding:40px 24px;max-width:380px;margin:0 auto}
+.login-icon{text-align:center;font-size:48px;margin-bottom:16px}
+.login-title{text-align:center;font-size:20px;font-weight:600;margin-bottom:6px}
+.login-sub{text-align:center;font-size:14px;color:var(--gray);margin-bottom:28px}
+.error-msg{background:var(--fail-bg);color:var(--fail-text);border:1px solid var(--fail-border);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;text-align:center}
+.info-msg{background:#eef3f9;color:var(--navy2);border:1px solid #c0d4ee;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:12px;text-align:center}
+
+/* ─── FOOTER LINK ─── */
+.footer-link{text-align:center;padding:24px 20px;color:var(--muted);font-size:12px}
+.footer-link a{color:var(--muted);text-decoration:none;opacity:.5}
+.footer-link a:hover{opacity:1;color:var(--gray)}
+.divider{height:1px;background:var(--border);margin:0 20px}
+
+@media(min-width:480px){
+  .question-list,.form-section,.result-actions,.result-grid,.review-section,.stats-grid,.login-wrap{max-width:480px;margin-left:auto;margin-right:auto}
+  .result-table{margin-left:auto;margin-right:auto;max-width:480px}
+  .sticky-submit{display:flex;justify-content:center}
+  .sticky-submit>div{max-width:480px;width:100%}
+  .result-hero{max-width:480px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN: HOME -->
+<div id="screen-home" class="screen active">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">🚑</div>
+      <div>
+        <div class="header-title">PHTLS-FR</div>
+        <div class="header-sub">10.ª Edición · NAEMT / SIEM</div>
+      </div>
+    </div>
+    <div class="header-badge">25 preguntas</div>
+  </div>
+  <div class="hero">
+    <div class="hero-icon">📋</div>
+    <div class="hero-title">Evaluación Escrita</div>
+    <div class="hero-sub">Pre-Hospital Trauma Life Support — First Responder</div>
+  </div>
+  <div class="info-strip">
+    <div><div class="info-item-val">25</div><div class="info-item-lbl">Preguntas</div></div>
+    <div><div class="info-item-val">76%</div><div class="info-item-lbl">Mínimo</div></div>
+    <div><div class="info-item-val">19/25</div><div class="info-item-lbl">Para aprobar</div></div>
+  </div>
+  <div class="form-section">
+    <div style="margin-bottom:20px">
+      <label for="studentName">Nombre completo</label>
+      <input class="input" id="studentName" type="text" placeholder="Ej: Juan García" autocomplete="name">
+    </div>
+    <div class="gap">
+      <button class="btn btn-primary" onclick="startExam()">
+        ✏️ Comenzar examen
+      </button>
+    </div>
+  </div>
+  <div class="footer-link">
+    <a href="#" onclick="showScreen('screen-login');return false">· Acceso instructor</a>
+  </div>
+</div>
+
+<!-- SCREEN: EXAM -->
+<div id="screen-exam" class="screen">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">✏️</div>
+      <div>
+        <div class="header-title" id="exam-name-header">Examen</div>
+        <div class="header-sub">PHTLS-FR 10.ª Edición</div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="exam-header">
+    <div class="exam-count"><strong id="answeredCount">0</strong> / 25 respondidas</div>
+    <div style="font-size:12px;color:var(--gray)">Seleccioná una opción por pregunta</div>
+  </div>
+  <div class="question-list" id="questionList"></div>
+  <div class="sticky-submit">
+    <div>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitExam()" disabled style="opacity:.5;cursor:not-allowed">
+        ✅ Enviar examen
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: RESULT -->
+<div id="screen-result" class="screen">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">🏆</div>
+      <div>
+        <div class="header-title">Resultado</div>
+        <div class="header-sub">PHTLS-FR 10.ª Edición</div>
+      </div>
+    </div>
+  </div>
+  <div class="result-hero" id="resultHero"></div>
+  <div class="result-grid" id="resultGrid"></div>
+  <div class="result-actions" id="resultActions"></div>
+  <div id="reviewSection"></div>
+</div>
+
+<!-- SCREEN: LOGIN -->
+<div id="screen-login" class="screen">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-logo">🔒</div>
+      <div>
+        <div class="header-title">Acceso instructor</div>
+        <div class="header-sub">PHTLS-FR 10.ª Edición</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-wrap">
+    <div class="login-icon">🛡️</div>
+    <div class="login-title">Panel instructor / SIEM</div>
+    <div class="login-sub">Ingresá la contraseña para ver los resultados</div>
+    <div id="loginError" style="display:none" class="error-msg">Contraseña incorrecta. Intentá de nuevo.</div>
+    <div style="margin-bottom:12px">
+      <input class="input" id="passInput" type="password" placeholder="Contraseña" style="font-size:18px;letter-spacing:3px" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="gap">
+      <button class="btn btn-primary" onclick="doLogin()">🔓 Ingresar</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-home')">← Volver al examen</button>
+    </div>
+    <div class="info-msg">💡 Pedí la contraseña al coordinador SIEM</div>
+  </div>
+</div>
+
+<!-- SCREEN: INSTRUCTOR PANEL -->
+<div id="screen-instructor" class="screen">
+  <div class="inst-header">
+    <h2>Panel instructor / SIEM</h2>
+    <p>PHTLS-FR 10.ª Edición · Resultados guardados en este dispositivo</p>
+  </div>
+  <div class="stats-grid" id="instStats"></div>
+  <div class="divider"></div>
+  <div style="padding:16px 16px 8px;max-width:480px;margin:0 auto">
+    <div class="gap">
+      <button class="btn btn-outline" onclick="exportCSV()">📥 Exportar resultados (CSV)</button>
+      <button class="btn btn-danger" onclick="clearResults()">🗑 Borrar todos los resultados</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-home')">← Salir</button>
+    </div>
+  </div>
+  <div style="padding:8px 0 100px" id="instTable"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const PASS_PCT = 76;
+const ADMIN_PASS = "SIEM2026";
+const STORAGE_KEY = "phtls_fr_10e_results";
+const INSTRUCTOR_EMAIL = "sieminternacional@gmail.com"; // ← CAMBIAR por el email del instructor
+
+const QUESTIONS = [
+  {id:1,q:"Mientras atiende a un paciente que se vio involucrado en un altercado, el paciente vomita, lo que provoca que su vía aérea se obstruya totalmente con vómito y sangre. ¿Cuál es la acción más importante que debe realizar?",opts:["Ventilar al paciente con una bolsa-válvula-mascarilla.","Colocar al paciente una cánula nasal.","Colocar al paciente una mascarilla de no reinhalación.","Succionar la vía aérea."],ans:3},
+  {id:2,q:"Un hombre de 40 años sufrió la amputación de su brazo izquierdo a la altura del codo mientras operaba una motosierra. Sangre roja brillante pulsa de la herida. ¿Cuál de las siguientes acciones debe realizarse primero?",opts:["Aplicación de un torniquete.","Bajar al paciente al suelo y elevar sus piernas.","Presión directa.","Administración de oxígeno de alto flujo."],ans:2},
+  {id:3,q:"En un paciente con sospecha de lesión cerebral traumática, ¿cuál es el hallazgo físico más preocupante?",opts:["Frecuencia cardíaca de 58.","Frecuencia respiratoria de 30.","Nivel de conciencia alterado.","Presión arterial de 140/90."],ans:2},
+  {id:4,q:"¿Cuál es la consideración más importante al exponer a un paciente?",opts:["No avergonzar al paciente.","No cortar ropa costosa.","Proporcionar medidas de calentamiento para prevenir la hipotermia.","Dejar que el paciente se quite su propia ropa."],ans:2},
+  {id:5,q:"Al manejar una herida con un objeto empalado, ¿qué debe hacer?",opts:["Aplicar presión a ambos lados del objeto para controlar el sangrado.","Aplicar presión sobre el objeto para controlar el sangrado.","Retirar el objeto para aplicar presión directa a la herida.","Retirar el objeto solo si puede aplicar un torniquete después."],ans:0},
+  {id:6,q:"Usted está atendiendo a un paciente que muestra signos de shock debido a una hemorragia masiva. ¿Cuál es la razón más importante para cubrir a este paciente y prevenir la hipotermia?",opts:["Previene los escalofríos y ayuda en la formación de coágulos.","Bloquea la vista de la sangre para los demás.","Mantiene el pudor del paciente.","Muestra compasión y que usted se preocupa por el paciente."],ans:0},
+  {id:7,q:"¿Cuál es la principal causa de muerte por trauma en los Estados Unidos para todos los grupos de edad?",opts:["Heridas por arma de fuego.","Agresiones.","Colisiones de vehículos motorizados.","Caídas."],ans:2},
+  {id:8,q:"Al atender a una víctima de trauma con un mecanismo de lesión por impacto contundente significativo, ¿qué debe hacer?",opts:["Realizar la maniobra de inclinación de cabeza y levantamiento de mentón para abrir la vía aérea.","Sospechar el uso de drogas o alcohol.","Sospechar una lesión espinal hasta que el SEM la descarte.","Retirar el exceso de ropa para evitar el sobrecalentamiento."],ans:2},
+  {id:9,q:"¿Cuál de las siguientes afirmaciones es cierta para el shock hipovolémico?",opts:["La piel está cianótica y el tiempo de llenado capilar es normal.","La piel está ruborizada y el tiempo de llenado capilar es normal.","La piel está ruborizada y el tiempo de llenado capilar está retardado.","La piel está cianótica y el tiempo de llenado capilar está retardado."],ans:3},
+  {id:10,q:"¿Cuál de las siguientes consideraciones es específica para el manejo de la vía aérea pediátrica?",opts:["Tráquea más larga.","Pequeña cantidad de inflamación asociada con grandes efectos en la vía aérea.","Cabeza, lengua y epiglotis más pequeñas.","Gran cantidad de inflamación asociada con efectos insignificantes en la vía aérea."],ans:1},
+  {id:11,q:"Un hombre de 38 años sufre una herida grande en el muslo derecho mientras trabaja. ¿Cuál de las siguientes acciones es el paso inicial más importante?",opts:["Administración de oxígeno suplementario.","Administración de líquidos orales.","Control de la hemorragia.","Transporte rápido."],ans:2},
+  {id:12,q:"Usted responde a una llamada por un hombre de 25 años que se cayó de una bicicleta de montaña. Al llegar, encuentra al paciente caminando, consciente pero incapaz de recordar el evento. Continúa preguntando '¿Qué pasó?' y '¿Por qué están aquí?'. Su casco está partido en dos. ¿Cuál es la causa más probable de su cuestionamiento repetitivo?",opts:["Tiene un pulmón colapsado y no puede obtener suficiente oxígeno.","Está sufriendo una lesión cerebral traumática.","Está sufriendo una hemorragia interna y shock.","Está bajo los efectos de drogas o alcohol."],ans:1},
+  {id:13,q:"¿Cuál es la causa más común de shock en una víctima de trauma?",opts:["Hemorragia interna o externa.","Golpe directo al corazón.","Pulmón colapsado.","Lesión de la médula espinal."],ans:0},
+  {id:14,q:"Un hombre de 40 años ha sido apuñalado varias veces en el lado izquierdo del pecho. Está pálido, confundido y se queja de dificultad para respirar. Una herida por encima de la clavícula izquierda sangra profusamente. ¿Qué debe hacer primero?",opts:["Preguntar si ingirió alguna droga o alcohol.","Girarlo sobre su espalda y elevar sus piernas.","Iniciar la compresión directa del sitio de sangrado.","Usar un torniquete de la unión."],ans:2},
+  {id:15,q:"Los primeros respondientes llegan a una escena donde un vehículo chocó contra un poste de servicios públicos. Notan a una paciente inmóvil junto a su vehículo y líneas eléctricas tendidas sobre el capó del automóvil. ¿Cómo debe el primer respondiente manejar esta escena?",opts:["Iniciar la restricción completa de movimiento espinal y retirar a la paciente.","Retirar a la paciente inmediatamente de la escena.","Solicitar a bomberos/rescate para la extracción.","Contactar a la compañía eléctrica antes de tener contacto con la paciente."],ans:3},
+  {id:16,q:"¿Cuál es la causa más común de obstrucción de la vía aérea en el paciente de trauma que no responde?",opts:["La lengua.","Sangre.","Vómito.","Dientes."],ans:0},
+  {id:17,q:"¿Cuál de las siguientes es parte de la evaluación secundaria de un paciente con trauma crítico?",opts:["Obtención de signos vitales.","Precauciones para la columna cervical.","Administración de oxígeno de alto flujo.","Aplicación de torniquete."],ans:0},
+  {id:18,q:"¿Cuál de los siguientes escenarios requeriría el uso de un torniquete?",opts:["Sangrado venoso de una herida de cuchillo en la parte superior del brazo controlado con presión directa.","Shock hipovolémico después de que el sangrado externo ha sido controlado.","Hemorragia de la parte inferior de la pierna no controlada con presión directa.","Hemorragia de la parte superior del brazo controlada con presión directa continua."],ans:2},
+  {id:19,q:"¿Cuál de las siguientes es la maniobra inicial de vía aérea más apropiada en el manejo de un paciente con trauma?",opts:["Tracción mandibular (jaw thrust).","Maniobra de inclinación de cabeza y levantamiento de mentón.","Vía aérea supraglótica.","Cánula orofaríngea."],ans:0},
+  {id:20,q:"Al aproximarse a una víctima de trauma, ¿qué debe evaluar primero?",opts:["Vía aérea.","Seguridad de la escena.","Respiración.","Hemorragia exanguinante."],ans:1},
+  {id:21,q:"¿Cuál de los siguientes aspectos de la atención al paciente inicia la evaluación primaria?",opts:["Precauciones para la columna cervical.","Manejo del sangrado.","Impresión general.","Manejo de la vía aérea."],ans:2},
+  {id:22,q:"¿Cuál de las siguientes valoraciones debe realizarse durante la evaluación primaria?",opts:["Historial SAMPLER.","Respiración y ventilación.","Presión arterial.","Nivel de dolor."],ans:1},
+  {id:23,q:"Se le llama a una escena donde un hombre de 40 años ha sido apuñalado dos veces en el pecho. La escena es segura y usted nota una cantidad significativa de sangre en el suelo. ¿Qué debe hacer primero?",opts:["Cubrir al paciente con una manta térmica.","Transportar inmediatamente al paciente al hospital más cercano.","Controlar el sangrado con empaquetamiento de la herida.","Aplicar presión directa para controlar el sangrado."],ans:2},
+  {id:24,q:"Los primeros respondientes llegan a una intersección concurrida por una colisión de vehículos motorizados con un paciente eyectado. ¿Cuál es siempre la prioridad número uno del primer respondiente?",opts:["Seguridad del primer respondiente y del paciente.","Transportar rápidamente al paciente al centro de trauma más cercano.","Salir de la escena en 10 minutos.","Manejar la vía aérea del paciente."],ans:0},
+  {id:25,q:"Los agentes hemostáticos deben usarse para el sangrado excesivo cuando la presión directa por sí sola no funciona. ¿Cuál es la forma adecuada de usar la mayoría de los agentes hemostáticos?",opts:["Colocar el agente hemostático solo después de que se haya aplicado un torniquete durante 10 minutos.","Colocar el agente hemostático dentro de la herida, directamente en la fuente del sangrado.","Los agentes hemostáticos nunca deben usarse a menos que haya una caída en la presión arterial.","Colocar el agente hemostático alrededor de los bordes de la herida."],ans:1}
+];
+
+// ─── STATE ──────────────────────────────────────────────
+let studentName = "";
+let answers = {};
+let scoreData = null;
+let showReview = false;
+
+// ─── NAVIGATION ─────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ─── HOME ───────────────────────────────────────────────
+function startExam(){
+  const n = document.getElementById('studentName').value.trim();
+  if(!n){ alert('Por favor ingresá tu nombre completo.'); return; }
+  studentName = n;
+  answers = {};
+  showReview = false;
+  document.getElementById('exam-name-header').textContent = n.split(' ')[0];
+  renderExam();
+  showScreen('screen-exam');
+}
+
+// ─── EXAM ────────────────────────────────────────────────
+function renderExam(){
+  const list = document.getElementById('questionList');
+  list.innerHTML = QUESTIONS.map(q=>`
+    <div class="q-card${answers[q.id]!==undefined?' answered':''}" id="qcard-${q.id}">
+      <div class="q-num">Pregunta ${q.id} de 25</div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((opt,i)=>`
+        <div class="opt${answers[q.id]===i?' selected':''}" onclick="selectAnswer(${q.id},${i})">
+          <div class="opt-bubble">${'ABCD'[i]}</div>
+          <div class="opt-text">${opt}</div>
+        </div>`).join('')}
+    </div>`).join('');
+  updateProgress();
+}
+
+function selectAnswer(qid, idx){
+  answers[qid] = idx;
+  // update card classes
+  const card = document.getElementById('qcard-'+qid);
+  card.classList.add('answered');
+  card.querySelectorAll('.opt').forEach((el,i)=>{
+    el.classList.toggle('selected', i===idx);
+    const b = el.querySelector('.opt-bubble');
+    // reset bubble
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(answers).length;
+  document.getElementById('answeredCount').textContent = n;
+  const pct = (n/25)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  const btn = document.getElementById('submitBtn');
+  if(n===25){
+    btn.disabled=false;
+    btn.style.opacity='1';
+    btn.style.cursor='pointer';
+  }
+}
+
+function submitExam(){
+  if(Object.keys(answers).length < 25){ alert('Respondé todas las preguntas antes de enviar.'); return; }
+  if(!confirm('¿Confirmar envío del examen? No podrás modificar tus respuestas.')) return;
+  let correct = 0;
+  QUESTIONS.forEach(q=>{ if(answers[q.id]===q.ans) correct++; });
+  const pct = Math.round((correct/25)*100);
+  scoreData = { name:studentName, correct, pct, pass: pct>=PASS_PCT, answers:{...answers}, ts: new Date().toISOString() };
+  saveResult(scoreData);
+  renderResult();
+  showScreen('screen-result');
+}
+
+// ─── RESULT ─────────────────────────────────────────────
+function renderResult(){
+  const sd = scoreData;
+  const PASS = sd.pass;
+  const circumference = 2*Math.PI*54;
+  const dashOffset = circumference - (sd.pct/100)*circumference;
+
+  document.getElementById('resultHero').innerHTML = `
+    <span class="result-icon">${PASS?'🎉':'💪'}</span>
+    <div class="result-name">${sd.name}</div>
+    <div class="result-badge ${PASS?'pass':'fail'}">${PASS?'✓ APROBADO':'✗ DESAPROBADO'}</div>
+    <div class="score-ring">
+      <svg width="140" height="140" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="${PASS?'#2a7a3e':'#b83232'}" stroke-width="8"
+          stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"
+          stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"/>
+      </svg>
+      <div class="score-ring-text">
+        <div class="score-pct" style="color:${PASS?'var(--green)':'var(--red)'}">${sd.pct}%</div>
+        <div class="score-lbl">puntaje</div>
+      </div>
+    </div>`;
+
+  const wrong = QUESTIONS.filter(q=>answers[q.id]!==q.ans);
+  document.getElementById('resultGrid').innerHTML = `
+    <div class="result-stat"><div class="result-stat-val">${sd.correct}/25</div><div class="result-stat-lbl">Correctas</div></div>
+    <div class="result-stat"><div class="result-stat-val">${25-sd.correct}/25</div><div class="result-stat-lbl">Incorrectas</div></div>
+    <div class="result-stat" style="grid-column:span 2">
+      <div class="result-stat-val" style="font-size:15px;color:var(--gray)">Mínimo aprobatorio: ${PASS_PCT}% · ${PASS?'Aprobaste':'Necesitabas '+(19-sd.correct)+' más'}</div>
+    </div>`;
+
+  document.getElementById('resultActions').innerHTML = `
+    <button class="btn btn-green" onclick="sendByEmail()">📧 Enviar resultado al instructor</button>
+    <button class="btn btn-primary" onclick="copyResult()">📋 Copiar resultado</button>
+    <button class="btn btn-outline" onclick="toggleReview()">🔍 ${showReview?'Ocultar':'Ver'} revisión de respuestas</button>
+    <button class="btn btn-ghost" onclick="goHome()">↩ Nuevo examen</button>`;
+
+  renderReview();
+}
+
+function toggleReview(){
+  showReview = !showReview;
+  document.getElementById('resultActions').querySelector('.btn-outline').textContent =
+    (showReview?'🔍 Ocultar':'🔍 Ver')+' revisión de respuestas';
+  renderReview();
+  if(showReview) document.getElementById('reviewSection').scrollIntoView({behavior:'smooth'});
+}
+
+function renderReview(){
+  if(!showReview){ document.getElementById('reviewSection').innerHTML=''; return; }
+  const html = QUESTIONS.map(q=>{
+    const my = answers[q.id];
+    const ok = my===q.ans;
+    return `<div class="review-card ${ok?'ok':'bad'}" style="margin:0 16px 10px">
+      <div class="review-status">${ok?'✓ Correcta':'✗ Incorrecta'} — Pregunta ${q.id}</div>
+      <div style="font-size:13px;margin-bottom:10px;color:var(--text)">${q.q}</div>
+      ${q.opts.map((opt,i)=>{
+        let cls='opt';
+        if(i===q.ans) cls+=' correct';
+        else if(i===my&&!ok) cls+=' wrong';
+        return `<div class="${cls}">
+          <div class="opt-bubble">${'ABCD'[i]}</div>
+          <div class="opt-text">${opt}${i===q.ans?' ✓':''}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  document.getElementById('reviewSection').innerHTML =
+    `<div style="padding:0 0 100px">${html}</div>`;
+}
+
+function copyResult(){
+  const sd = scoreData;
+  const text = `PHTLS-FR 10.ª Edición\nAlumno: ${sd.name}\nPuntaje: ${sd.pct}% (${sd.correct}/25)\nEstado: ${sd.pass?'APROBADO':'DESAPROBADO'}\nFecha: ${new Date(sd.ts).toLocaleDateString('es-AR')}`;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>alert('✅ Resultado copiado al portapapeles'));
+  } else {
+    alert(text);
+  }
+}
+
+function sendByEmail(){
+  const sd = scoreData;
+  const fecha = new Date(sd.ts).toLocaleDateString('es-AR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const incorrectas = QUESTIONS.filter(q=>answers[q.id]!==q.ans).map(q=>q.id).join(', ');
+  const subject = encodeURIComponent(`PHTLS-FR 10E | Resultado examen: ${sd.name}`);
+  const body = encodeURIComponent(
+`PHTLS-FR 10.ª Edición — Resultado de examen escrito
+${'─'.repeat(45)}
+
+Alumno/a : ${sd.name}
+Fecha     : ${fecha}
+Puntaje   : ${sd.pct}% (${sd.correct} de 25 correctas)
+Estado    : ${sd.pass ? '✅ APROBADO' : '❌ DESAPROBADO'}
+Mínimo    : 76% (19/25)
+
+${!sd.pass && incorrectas ? `Preguntas incorrectas: ${incorrectas}` : ''}
+${'─'.repeat(45)}
+Enviado automáticamente desde el sistema de examen PHTLS-FR SIEM.`
+  );
+  window.location.href = `mailto:${INSTRUCTOR_EMAIL}?subject=${subject}&body=${body}`;
+}
+
+function goHome(){
+  if(confirm('¿Volver al inicio? Se perderán los resultados actuales de esta pantalla.'))
+    showScreen('screen-home');
+}
+
+// ─── STORAGE ─────────────────────────────────────────────
+function saveResult(data){
+  try{
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+    existing.push(data);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+  }catch(e){ console.warn('Storage error:', e); }
+}
+
+function getResults(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+  catch{ return []; }
+}
+
+function clearResults(){
+  if(!confirm('¿Borrar TODOS los resultados guardados? Esta acción no se puede deshacer.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderInstructor();
+}
+
+function exportCSV(){
+  const results = getResults();
+  if(!results.length){ alert('No hay resultados para exportar.'); return; }
+  const header = 'Nombre,Puntaje (%),Correctas,Total,Estado,Fecha';
+  const rows = results.map(r=>`"${r.name}",${r.pct},${r.correct},25,${r.pass?'Aprobado':'Desaprobado'},"${new Date(r.ts).toLocaleString('es-AR')}"`);
+  const csv = [header,...rows].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='PHTLS_FR_10E_Resultados.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── INSTRUCTOR ───────────────────────────────────────────
+function doLogin(){
+  const pass = document.getElementById('passInput').value;
+  if(pass === ADMIN_PASS){
+    document.getElementById('loginError').style.display='none';
+    document.getElementById('passInput').value='';
+    renderInstructor();
+    showScreen('screen-instructor');
+  } else {
+    document.getElementById('loginError').style.display='block';
+    document.getElementById('passInput').value='';
+    document.getElementById('passInput').focus();
+  }
+}
+
+function renderInstructor(){
+  const results = getResults().reverse();
+  const pass = results.filter(r=>r.pass).length;
+  const fail = results.filter(r=>!r.pass).length;
+  const avg = results.length ? Math.round(results.reduce((s,r)=>s+r.pct,0)/results.length) : 0;
+
+  document.getElementById('instStats').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${results.length}</div><div class="stat-lbl">Total enviados</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${pass}</div><div class="stat-lbl">Aprobaron</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">${fail}</div><div class="stat-lbl">Desaprobaron</div></div>
+    <div class="stat-card"><div class="stat-val">${avg}%</div><div class="stat-lbl">Promedio</div></div>`;
+
+  if(!results.length){
+    document.getElementById('instTable').innerHTML = `
+      <div class="empty-state">
+        <div class="ei">📭</div>
+        <p>Aún no hay resultados guardados.<br>Los resultados aparecen cuando los alumnos envían el examen <strong>desde este dispositivo</strong>.</p>
+      </div>`;
+    return;
+  }
+
+  const rows = results.map(r=>`
+    <div class="rt-row">
+      <div><strong>${r.name}</strong><br><span style="font-size:11px;color:var(--gray)">${new Date(r.ts).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>
+      <div style="text-align:center;font-weight:600">${r.pct}%</div>
+      <div style="text-align:center">${r.correct}/25</div>
+      <div style="text-align:center"><span class="pill ${r.pass?'pass':'fail'}">${r.pass?'Aprobó':'Desaprobó'}</span></div>
+    </div>`).join('');
+
+  document.getElementById('instTable').innerHTML = `
+    <div class="result-table" style="margin:0 16px">
+      <div class="rt-header">
+        <span>Alumno</span><span style="text-align:center">%</span><span style="text-align:center">Resp.</span><span style="text-align:center">Estado</span>
+      </div>
+      ${rows}
+    </div>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+document.getElementById('studentName').addEventListener('keydown', e=>{
+  if(e.key==='Enter') startExam();
+});
+</script>
+</body>
+</html>
