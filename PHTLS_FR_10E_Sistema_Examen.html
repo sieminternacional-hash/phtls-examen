@@ -503,12 +503,29 @@ function goHome(){
 }
 
 // ─── STORAGE ─────────────────────────────────────────────
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbw5r_37Q5CgMgnNmwG507ir8-HSrrzMV16skt9Fmi4_Tsl6U4-UbUlrXz-WhbV8uQkx/exec";
+
 function saveResult(data){
   try{
     const existing = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
     existing.push(data);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
   }catch(e){ console.warn('Storage error:', e); }
+  // Enviar a Google Sheets
+  const payload = {
+    nombre: data.name,
+    fecha: new Date(data.ts).toLocaleString('es-AR'),
+    puntaje: data.pct + '%',
+    correctas: data.correct,
+    total: 25,
+    estado: data.pass ? 'APROBADO' : 'DESAPROBADO'
+  };
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(e=>console.warn('Sheets error:', e));
 }
 
 function getResults(){
